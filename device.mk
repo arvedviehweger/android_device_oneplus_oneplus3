@@ -105,9 +105,7 @@ PRODUCT_PACKAGES += \
     KeyHandler \
     tri-state-key-calibrate
 
-# ANT+
-PRODUCT_PACKAGES += \
-    AntHalService
+# ANT+: AntHalService no longer exists in LOS 24
 
 # Audio
 PRODUCT_PACKAGES += \
@@ -179,9 +177,7 @@ PRODUCT_PACKAGES += \
     init.target.rc \
     ueventd.qcom.rc
 
-# Configstore
-PRODUCT_PACKAGES += \
-    disable_configstore
+# Configstore: disable_configstore no longer exists in LOS 24
 
 # Display
 PRODUCT_PACKAGES += \
