@@ -60,14 +60,38 @@ TARGET_2ND_CPU_VARIANT_RUNTIME := kryo
 # Kernel
 BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x237 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 cma=32M@0-0xffffffff loop.max_part=7
 BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc/624000.ufshc
+# As in the tested 4.14 boot images (cmdline-r12a)
+BOARD_KERNEL_CMDLINE += clk_ignore_unused
 BOARD_KERNEL_BASE := 0x80000000
 BOARD_KERNEL_PAGESIZE := 4096
-BOARD_KERNEL_TAGS_OFFSET := 0x02000000
-BOARD_RAMDISK_OFFSET     := 0x02200000
+# Offsets of the tested 4.14 boot images (mkbootimg v0, DTB appended to the kernel)
+BOARD_KERNEL_OFFSET := 0x00008000
+BOARD_KERNEL_TAGS_OFFSET := 0x00000100
+BOARD_RAMDISK_OFFSET := 0x01000000
 BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
 TARGET_KERNEL_SOURCE := kernel/oneplus/msm8996
-# The kernel (op3-22.2 branch) uses the xiaomi msm8996 base config
-TARGET_KERNEL_CONFIG := vendor/xiaomi/mi8996_defconfig vendor/oneplus/oneplus3.config
+# Linux 4.14 port (branch los24-integration-20261207, based on 68b34bdb9d83)
+# oneplus3_defconfig regenerates the verified .config exactly (checked 2026-12-07).
+TARGET_KERNEL_CONFIG := oneplus3_defconfig
+
+# The 4.14 kernel needs the clang that was used and verified for it. LOS 24 has
+# neither this clang nor the GCC 4.9 binutils, so take them from ~/los22.
+# CLANG_FLAGS must carry the GNU target: new Kbuild ignores CLANG_TRIPLE and
+# would derive an Android target from CROSS_COMPILE, which makes clang read the
+# stack canary from TPIDR_EL0+0x28 (hang before the first printk).
+OP3_KCLANG := $(HOME)/los22/prebuilts/clang/host/linux-x86/clang-r536225
+OP3_KGCC64 := $(HOME)/los22/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/bin/aarch64-linux-android-
+OP3_KGCC32 := $(HOME)/los22/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin/arm-linux-androideabi-
+TARGET_KERNEL_CLANG_PATH := $(OP3_KCLANG)
+TARGET_KERNEL_LIBCLANG_PATH := $(OP3_KCLANG)/lib
+KERNEL_CROSS_COMPILE := CROSS_COMPILE=$(OP3_KGCC64) CROSS_COMPILE_ARM32=$(OP3_KGCC32)
+TARGET_KERNEL_ADDITIONAL_FLAGS += \
+    LLVM_IAS=1 \
+    CLANG_FLAGS="--target=aarch64-linux-gnu -Werror=unknown-warning-option" \
+    HOSTCC=clang HOSTCXX=clang++ \
+    AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy OBJDUMP=llvm-objdump STRIP=llvm-strip \
+    HOSTCFLAGS="-I/usr/include -I/usr/include/x86_64-linux-gnu" \
+    HOSTLDFLAGS="-L/usr/lib/x86_64-linux-gnu -L/usr/lib64 -fuse-ld=lld"
 
 # QCOM hardware
 BOARD_USES_QCOM_HARDWARE := true

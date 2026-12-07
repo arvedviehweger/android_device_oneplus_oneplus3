@@ -4247,6 +4247,23 @@ case "$target" in
         echo 0 > /sys/module/msm_thermal/core_control/enabled
         # set sync wakee policy tunable
         echo 1 > /proc/sys/kernel/sched_prefer_sync_wakee_to_waker
+        if [ -f /proc/sys/kernel/sched_walt_rotate_big_tasks ]; then
+        # Linux 4.14 with WALT: schedutil uses the WALT window load, jumps to
+        # max for a heavy new task (hispeed_load/NL) and re-evaluates on
+        # inter-cluster migration, i.e. what interactive use_sched_load and
+        # use_migration_notif did on 4.4 HMP. hispeed_freq as on 4.4.
+        for c in 0:960000 2:1248000; do
+            cpu=${c%%:*}
+            echo 1 > /sys/devices/system/cpu/cpu$cpu/online
+            echo "schedutil" > /sys/devices/system/cpu/cpu$cpu/cpufreq/scaling_governor
+            echo 0 > /sys/devices/system/cpu/cpu$cpu/cpufreq/schedutil/up_rate_limit_us
+            echo 0 > /sys/devices/system/cpu/cpu$cpu/cpufreq/schedutil/down_rate_limit_us
+            echo 90 > /sys/devices/system/cpu/cpu$cpu/cpufreq/schedutil/hispeed_load
+            echo ${c##*:} > /sys/devices/system/cpu/cpu$cpu/cpufreq/schedutil/hispeed_freq
+            echo 1 > /sys/devices/system/cpu/cpu$cpu/cpufreq/schedutil/pl
+            echo 300000 > /sys/devices/system/cpu/cpu$cpu/cpufreq/scaling_min_freq
+        done
+        else
         # configure governor settings for little cluster
         echo "interactive" > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
         echo 1 > /sys/devices/system/cpu/cpu0/cpufreq/interactive/use_sched_load
@@ -4277,6 +4294,7 @@ case "$target" in
         echo 39000 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/max_freq_hysteresis
         echo 300000 > /sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq
         echo 0 > /sys/devices/system/cpu/cpu2/cpufreq/interactive/ignore_hispeed_on_notif
+        fi
         # re-enable thermal hotplug
         echo 1 > /sys/module/msm_thermal/core_control/enabled
         # input boost configuration

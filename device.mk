@@ -92,6 +92,10 @@ PRODUCT_COPY_FILES += \
 # Vendor properties
 -include $(LOCAL_PATH)/vendor_prop.mk
 
+# Linux 4.14 carries the BPF backports of the 5.10 feature level; the LOS 24
+# loaders (NetBpfLoad and the Rust bpfloader) check this property first.
+PRODUCT_SYSTEM_PROPERTIES += ro.bpf.kver_override=5.10.240
+
 # Additional native libraries
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt
