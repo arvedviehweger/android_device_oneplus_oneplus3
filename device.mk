@@ -339,6 +339,9 @@ PRODUCT_PACKAGES += \
     libOmxVenc \
     libstagefrighthw
 
+# Hide the LOS 24 qti power HAL from soong analysis (undefined display AIDL module).
+PRODUCT_SOURCE_ROOT_DIRS += -vendor/qcom/opensource/power
+
 # Power: LOS 24 power-service-qti needs the AIDL display config HAL, which the msm8996
 # display HAL does not have. Use the AOSP example service for the first build.
 PRODUCT_PACKAGES += \
