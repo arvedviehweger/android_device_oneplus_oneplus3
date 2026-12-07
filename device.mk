@@ -159,8 +159,7 @@ PRODUCT_PACKAGES += \
     libcamera_client_vendor \
     libui_shim.vendor \
     libgui_vendor \
-    libion.vendor \
-    libstdc++_vendor
+    libion.vendor
 
 # Common init scripts
 PRODUCT_PACKAGES += \
