@@ -339,9 +339,10 @@ PRODUCT_PACKAGES += \
     libOmxVenc \
     libstagefrighthw
 
-# Power
+# Power: LOS 24 power-service-qti needs the AIDL display config HAL, which the msm8996
+# display HAL does not have. Use the AOSP example service for the first build.
 PRODUCT_PACKAGES += \
-    android.hardware.power-service-qti \
+    android.hardware.power-service.example \
     vendor.qti.hardware.perf@1.0.vendor
 
 PRODUCT_COPY_FILES += \
