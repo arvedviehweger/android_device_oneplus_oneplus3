@@ -92,6 +92,10 @@ PRODUCT_COPY_FILES += \
 # Vendor properties
 -include $(LOCAL_PATH)/vendor_prop.mk
 
+# The 4.14 kernel carries the legacy handle based ION ABI next to the new one
+# (ion-legacy-shim); the msm8996 gralloc/OMX/camera code uses the legacy API.
+$(call soong_config_set_bool,libion,legacy_impl,true)
+
 # Linux 4.14 carries the BPF backports of the 5.10 feature level; the LOS 24
 # loaders (NetBpfLoad and the Rust bpfloader) check this property first.
 PRODUCT_SYSTEM_PROPERTIES += ro.bpf.kver_override=5.10.240
@@ -207,9 +211,9 @@ PRODUCT_PACKAGES += \
     vendor.lineage.touch-service.oneplus3
 
 
-# Doze
-PRODUCT_PACKAGES += \
-    OnePlusDoze
+# Doze: OnePlusDoze does not build against LOS 24 yet (resources), disabled for now
+##PRODUCT_PACKAGES += \
+#    OnePlusDoze
 
 # DRM
 PRODUCT_PACKAGES += \
