@@ -260,3 +260,7 @@ WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 
 # Verified Boot
 BOARD_AVB_ENABLE := false
+
+# Android 17 libui requires gralloc mapper 4 or newer unless LEGACY_GRALLOC is
+# set. The msm8996 display HAL only provides gralloc/mapper 2.0.
+$(call soong_config_set_bool,libui,legacy_gralloc,true)
