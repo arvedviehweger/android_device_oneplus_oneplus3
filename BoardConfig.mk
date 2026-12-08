@@ -264,3 +264,8 @@ BOARD_AVB_ENABLE := false
 # Android 17 libui requires gralloc mapper 4 or newer unless LEGACY_GRALLOC is
 # set. The msm8996 display HAL only provides gralloc/mapper 2.0.
 $(call soong_config_set_bool,libui,legacy_gralloc,true)
+
+# Android 17 aconfigd (flag storage), apexd and others need a /metadata mount.
+# The OP3 has no metadata partition: create the mount point and back it with
+# tmpfs (see rootdir/etc/fstab.qcom). Everything there is rebuilt every boot.
+BOARD_USES_METADATA_PARTITION := true
