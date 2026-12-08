@@ -163,6 +163,12 @@ PRODUCT_PACKAGES += \
     libgui_vendor \
     libion.vendor
 
+# Mount points of /vendor (LOS 24 creates them through mkdir modules in qcom-caf common)
+PRODUCT_PACKAGES += \
+    vendor_firmware_mnt_mountpoint \
+    vendor_bt_firmware_mountpoint \
+    vendor_dsp_mountpoint
+
 # Common init scripts
 PRODUCT_PACKAGES += \
     fstab.qcom \
