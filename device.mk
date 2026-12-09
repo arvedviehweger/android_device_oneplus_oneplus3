@@ -161,7 +161,8 @@ PRODUCT_PACKAGES += \
     libcamera_client_vendor \
     libui_shim.vendor \
     libgui_vendor \
-    libion.vendor
+    libion.vendor \
+    libstdc++_vendor
 
 # Mount points of /vendor (LOS 24 creates them through mkdir modules in qcom-caf common)
 PRODUCT_PACKAGES += \
