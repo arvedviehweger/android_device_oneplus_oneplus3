@@ -2,3 +2,10 @@ typeattribute mm-qcamerad data_between_core_and_vendor_violators;
 
 allow mm-qcamerad camera_data_file:sock_file { create unlink };
 allow mm-qcamerad camera_data_file:dir rw_dir_perms;
+
+# 4.14 + Android 17: the daemon finds the msm subdevs by reading
+# /sys/class/video4linux/*/name (sysfs:file read denied in run-fin-9) and
+# opens a QRTR socket for QMI (libqmi_cci tries it before the legacy socket).
+allow mm-qcamerad sysfs:dir r_dir_perms;
+allow mm-qcamerad sysfs:file r_file_perms;
+allow mm-qcamerad self:qipcrtr_socket create_socket_perms_no_ioctl;
