@@ -9,3 +9,11 @@ ro.bluetooth.emb_wp_mode            u:object_r:vendor_bluetooth_prop:s0
 wc_transport.                       u:object_r:vendor_bluetooth_prop:s0
 persist.hvdcp.                      u:object_r:vendor_hvdcp_opti_prop:s0
 sys.listeners.registered            u:object_r:vendor_tee_listener_prop:s0
+
+# Set/read by vendor_init (rc triggers and setprop); A17 denies default_prop for vendor_init
+crypto.driver.load                                              u:object_r:vendor_default_prop:s0 exact string
+drmdiag.load                                                    u:object_r:vendor_default_prop:s0 exact string
+ro.bluetooth.ftm_enabled                                        u:object_r:vendor_default_prop:s0 exact bool
+persist.env.fastdorm.enabled                                    u:object_r:vendor_default_prop:s0 exact bool
+ro.build.expect.modem                                           u:object_r:vendor_default_prop:s0 exact string
+ro.telephony.block_binder_thread_on_incoming_calls              u:object_r:vendor_default_prop:s0 exact bool
