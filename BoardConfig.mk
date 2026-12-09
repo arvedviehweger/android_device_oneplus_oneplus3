@@ -255,6 +255,16 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 HOSTAPD_VERSION := VER_0_8_X
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 
+# The A17 wifi HAL replaces the chip modes with the driver supplied (V3) ones
+# after the first configureChip() and the framework caches them. V1 (fwpath
+# switch in configureChip) then breaks on every later WLAN toggle, so use V3
+# from the start and load the static qcacld driver through the state control
+# parameter instead. Writing the same fwpath value only loads it if needed.
+WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
+WIFI_DRIVER_STATE_CTRL_PARAM := "/sys/module/wlan/parameters/fwpath"
+WIFI_DRIVER_STATE_ON := "sta"
+WIFI_DRIVER_STATE_OFF := "sta"
+
 # inherit from the proprietary version
 -include vendor/oneplus/oneplus3/BoardConfigVendor.mk
 
