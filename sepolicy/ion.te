@@ -1,0 +1,4 @@
+# /dev/ion is the 4.14 allocator behind gralloc, codec2, TEE/keymaster shared
+# memory and the camera. A17 dropped the label and every allow rule for it.
+allow domain ion_device:chr_file rw_file_perms;
+allowxperm domain ion_device:chr_file ioctl { 0x4900-0x490f };

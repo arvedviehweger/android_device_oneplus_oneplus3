@@ -33,3 +33,9 @@
 /firmware(/.*)?                                                 u:object_r:firmware_file:s0
 /persist(/.*)?                                                  u:object_r:mnt_vendor_file:s0
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.livedisplay@2\.0-service\.oneplus3 u:object_r:hal_lineage_livedisplay_qti_exec:s0
+
+# ION (kernel 4.14 keeps /dev/ion; A17 plat policy has no label or allow rules for it)
+/dev/ion                                                        u:object_r:ion_device:s0
+
+# vendor-in-system: /system/vendor/odm holds the odm contexts/passwd, read by zygote, system_server, vold
+/system/vendor/odm(/.*)?                                        u:object_r:vendor_configs_file:s0
