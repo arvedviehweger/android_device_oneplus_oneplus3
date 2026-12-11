@@ -39,3 +39,4 @@
 
 # vendor-in-system: /system/vendor/odm holds the odm contexts/passwd, read by zygote, system_server, vold
 /system/vendor/odm(/.*)?                                        u:object_r:vendor_configs_file:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.power-service\.oneplus3  u:object_r:hal_power_default_exec:s0

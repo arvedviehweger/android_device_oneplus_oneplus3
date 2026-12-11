@@ -349,9 +349,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_SOURCE_ROOT_DIRS += -vendor/qcom/opensource/power
 
 # Power: LOS 24 power-service-qti needs the AIDL display config HAL, which the msm8996
-# display HAL does not have. Use the AOSP example service for the first build.
+# display HAL does not have. Use a copy of the AOSP example service (device/oneplus/oneplus3/power) with double tap to wake.
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.example \
+    android.hardware.power-service.oneplus3 \
     vendor.qti.hardware.perf@1.0.vendor
 
 PRODUCT_COPY_FILES += \

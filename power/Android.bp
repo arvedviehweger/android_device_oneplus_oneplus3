@@ -1,0 +1,24 @@
+// AOSP example power HAL plus double tap to wake (/proc/touchpanel/double_tap_enable).
+// The LOS 24 power-service-qti needs the AIDL display config HAL, which msm8996 lacks.
+cc_binary {
+    name: "android.hardware.power-service.oneplus3",
+    defaults: ["android.hardware.power-ndk_shared"],
+    relative_install_path: "hw",
+    init_rc: ["power-oneplus3.rc"],
+    vintf_fragments: ["power-oneplus3.xml"],
+    vendor: true,
+    shared_libs: [
+        "android.hardware.common-V2-ndk",
+        "android.hardware.common.fmq-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libcutils",
+        "libfmq",
+        "libutils",
+    ],
+    srcs: [
+        "main.cpp",
+        "Power.cpp",
+        "PowerHintSession.cpp",
+    ],
+}
