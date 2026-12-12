@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same values as overlay/frameworks/opt/net/wifi/service (A13 path, no longer read on A17) -->
+    <bool name="config_wifi_background_scan_support">true</bool>
+    <bool name="config_wifi_softap_acs_supported">false</bool>
+    <bool name="config_wifi_softap_ieee80211ac_supported">true</bool>
+    <bool name="config_wifi_connected_mac_randomization_supported">false</bool>
+    <bool name="config_wifi_p2p_mac_randomization_supported">false</bool>
+    <bool name="config_wifi_ap_mac_randomization_supported">false</bool>
+    <bool name="config_wifi_softap_sae_supported">false</bool>
+    <bool name="config_wifiSoftapAcsIncludeDfs">false</bool>
+    <integer name="config_wifiHardwareSoftapMaxClientCount">32</integer>
+    <bool name="config_wifi_only_link_same_credential_configurations">false</bool>
+    <bool name="config_wifiSaeUpgradeEnabled">false</bool>
+</resources>

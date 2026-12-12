@@ -1,0 +1,6 @@
+runtime_resource_overlay {
+    name: "WifiOverlayOP3",
+    theme: "WifiOverlayOP3",
+    sdk_version: "current",
+    product_specific: true,
+}
