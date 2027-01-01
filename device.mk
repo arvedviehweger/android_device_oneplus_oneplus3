@@ -428,7 +428,8 @@ PRODUCT_BOOT_JARS += \
 
 # Tethering
 PRODUCT_PACKAGES += \
-    TetheringConfigOverlay
+    TetheringConfigOverlay \
+    ConnectivityConfigOverlay
 
 # Power profile of the 3T, the 3 uses the one in overlay/
 PRODUCT_PACKAGES += \
