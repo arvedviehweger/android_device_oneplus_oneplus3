@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Our USB tethering interface is called usb0. The default, (eth|usb)\d+, makes the
+         Ethernet service use it as an upstream at the same time. Its address then conflicts
+         with the one of tethering, which restarts tethering again and again. -->
+    <string translatable="false" name="config_ethernet_iface_regex">eth\\d+</string>
+</resources>
