@@ -1,0 +1,108 @@
+From 5d3d5988e0f440d879d52f574532b8b87e3f00d3 Mon Sep 17 00:00:00 2001
+From: arvedviehweger <arved95@gmail.com>
+Date: Tue, 8 Dec 2026 22:40:10 +0100
+Subject: [PATCH] Restore the legacy fscrypt session keyring from
+ android-15.0.0 for kernels without FS_IOC_ADD_ENCRYPTION_KEY
+
+The OnePlus 3/3T 4.14 kernel has the old fscrypt (keys in the session keyring,
+ICE) and no FS_IOC_ADD_ENCRYPTION_KEY, which the A17 vold requires. Ported 1:1
+from android-15.0.0 (vold KeyUtil, init FscryptInstallKeyring and session
+keyring). keyutils calls are plain syscalls, so no Android.bp change.
+
+Change-Id: I8af023689f0d034de7baa4bbeafa4eba1c129f4d
+---
+ init/builtins.cpp                |  3 +++
+ init/fscrypt_init_extensions.cpp | 23 +++++++++++++++++++++++
+ init/fscrypt_init_extensions.h   |  2 ++
+ init/init.cpp                    |  8 ++++++++
+ 4 files changed, 36 insertions(+)
+
+diff --git a/init/builtins.cpp b/init/builtins.cpp
+index 2e4a3b4dc..8f34ce3ca 100644
+--- a/init/builtins.cpp
++++ b/init/builtins.cpp
+@@ -594,6 +594,9 @@ static Result<void> queue_fs_event(int code) {
+     } else if (code == FS_MGR_MNTALL_DEV_FILE_ENCRYPTED ||
+                code == FS_MGR_MNTALL_DEV_IS_METADATA_ENCRYPTED ||
+                code == FS_MGR_MNTALL_DEV_NEEDS_METADATA_ENCRYPTION) {
++        if (!FscryptInstallKeyring()) {
++            return Error() << "FscryptInstallKeyring() failed";
++        }
+         SetProperty("ro.crypto.state", "encrypted");
+ 
+         // Although encrypted, vold has already set the device up, so we do not need to
+diff --git a/init/fscrypt_init_extensions.cpp b/init/fscrypt_init_extensions.cpp
+index 6a561e54c..45bd2c56b 100644
+--- a/init/fscrypt_init_extensions.cpp
++++ b/init/fscrypt_init_extensions.cpp
+@@ -35,11 +35,34 @@
+ #include <cutils/sockets.h>
+ #include <fscrypt/fscrypt.h>
+ #include <logwrap/logwrap.h>
++#include <linux/keyctl.h>
++#include <sys/syscall.h>
++#include <unistd.h>
+ 
+ #define TAG "fscrypt"
+ 
+ using namespace android::fscrypt;
+ 
++// Ported 1:1 from android-15.0.0 (removed in the A17 tree): the OnePlus 3/3T 4.14
++// kernel has no FS_IOC_ADD_ENCRYPTION_KEY, so vold keeps the fscrypt keys in a keyring
++// that init creates inside the session keyring. keyutils calls are plain syscalls.
++bool FscryptInstallKeyring() {
++    if (syscall(__NR_keyctl, KEYCTL_SEARCH, KEY_SPEC_SESSION_KEYRING, "keyring", "fscrypt", 0) !=
++        -1) {
++        LOG(INFO) << "Keyring is already created";
++        return true;
++    }
++    int32_t device_keyring =
++            syscall(__NR_add_key, "keyring", "fscrypt", nullptr, 0, KEY_SPEC_SESSION_KEYRING);
++
++    if (device_keyring == -1) {
++        PLOG(ERROR) << "Failed to create keyring";
++        return false;
++    }
++    LOG(INFO) << "Keyring created with id " << device_keyring << " in process " << getpid();
++    return true;
++}
++
+ // TODO(b/139378601): use a single central implementation of this.
+ static void delete_dir_contents(const std::string& dir) {
+     char* const paths[2] = {const_cast<char*>(dir.c_str()), nullptr};
+diff --git a/init/fscrypt_init_extensions.h b/init/fscrypt_init_extensions.h
+index 5e0269a3b..b8e7854db 100644
+--- a/init/fscrypt_init_extensions.h
++++ b/init/fscrypt_init_extensions.h
+@@ -27,3 +27,5 @@ enum class FscryptAction {
+ 
+ bool FscryptSetDirectoryPolicy(const std::string& ref_basename, FscryptAction action,
+                                const std::string& dir);
++
++bool FscryptInstallKeyring();
+diff --git a/init/init.cpp b/init/init.cpp
+index aec2688fc..176ed1876 100644
+--- a/init/init.cpp
++++ b/init/init.cpp
+@@ -28,6 +28,8 @@
+ #include <sys/signalfd.h>
+ #include <sys/system_properties.h>
+ #include <sys/types.h>
++#include <linux/keyctl.h>
++#include <sys/syscall.h>
+ #include <sys/utsname.h>
+ #include <unistd.h>
+ 
+@@ -1106,6 +1108,12 @@ int SecondStageMain(int argc, char** argv) {
+                    << " to /proc/1/oom_score_adj: " << result.error();
+     }
+ 
++    // Set up a session keyring that all processes will have access to. It
++    // will hold things like FBE encryption keys. No process should override
++    // its session keyring. (android-15.0.0, needed on kernels without
++    // FS_IOC_ADD_ENCRYPTION_KEY.)
++    syscall(__NR_keyctl, KEYCTL_GET_KEYRING_ID, KEY_SPEC_SESSION_KEYRING, 1);
++
+     // Indicate that booting is in progress to background fw loaders, etc.
+     close(open("/dev/.booting", O_WRONLY | O_CREAT | O_CLOEXEC, 0000));
+ 

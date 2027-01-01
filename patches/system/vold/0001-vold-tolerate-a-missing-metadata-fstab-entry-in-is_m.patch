@@ -1,0 +1,29 @@
+From 62e7325f20a3dd7847579e3a896d9265785c3e3a Mon Sep 17 00:00:00 2001
+From: arvedviehweger <arved95@gmail.com>
+Date: Tue, 8 Dec 2026 22:01:47 +0100
+Subject: [PATCH 1/2] vold: tolerate a missing /metadata fstab entry in
+ is_metadata_wrapped_key_supported
+
+Devices without a metadata partition (OnePlus 3/3T) crashed vold with a
+null dereference in fscrypt_initialize_systemwide_keys().
+
+Change-Id: Iee26d76b63e756fdf26b988ec93fc490f0a10339
+---
+ FsCrypt.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/FsCrypt.cpp b/FsCrypt.cpp
+index eb9a511..f2ec3f2 100644
+--- a/FsCrypt.cpp
++++ b/FsCrypt.cpp
+@@ -389,7 +389,9 @@ static bool get_volume_file_encryption_options(EncryptionOptions* options) {
+ }
+ 
+ bool is_metadata_wrapped_key_supported() {
+-    return GetEntryForMountPoint(&fstab_default, METADATA_MNT_POINT)->fs_mgr_flags.wrapped_key;
++    // Devices without a /metadata partition (OnePlus 3/3T) have no fstab entry for it.
++    auto entry = GetEntryForMountPoint(&fstab_default, METADATA_MNT_POINT);
++    return entry != nullptr && entry->fs_mgr_flags.wrapped_key;
+ }
+ 
+ // Prepare a directory without assigning it an encryption policy.  The directory

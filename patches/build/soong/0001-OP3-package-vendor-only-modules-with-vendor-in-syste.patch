@@ -1,0 +1,55 @@
+From 8067459fc00f3bd7a2eb4dd6ef2774a9567bce80 Mon Sep 17 00:00:00 2001
+From: arvedviehweger <arved95@gmail.com>
+Date: Thu, 31 Dec 2026 21:00:10 +0100
+Subject: [PATCH] OP3: package vendor-only modules with vendor-in-system, limit
+ soong_build memory
+
+Change-Id: I51941841e67ff3a93a5aab28af5576fb14c4f0d2
+---
+ android/packaging.go    | 11 +++++++++++
+ cmd/soong_build/main.go |  3 +++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/android/packaging.go b/android/packaging.go
+index 3cbf90b67..29a3860a9 100644
+--- a/android/packaging.go
++++ b/android/packaging.go
+@@ -508,6 +508,17 @@ func (p *PackagingBase) AddDeps(ctx BottomUpMutatorContext, depTag blueprint.Dep
+ 			targetVariation = append(targetVariation, rustLibDylibVariation)
+ 		}
+ 
++		// OP3 vendor-in-system: modules that only exist as vendor variants are
++		// packaged into the system image under system/vendor.
++		if ctx.DeviceConfig().VendorPath() == "system/vendor" &&
++			!ctx.OtherModuleDependencyVariantExists(targetVariation, dep) {
++			vendorVariation := append(append([]blueprint.Variation{}, targetVariation...),
++				blueprint.Variation{Mutator: "image", Variation: "vendor"})
++			if ctx.OtherModuleDependencyVariantExists(vendorVariation, dep) {
++				targetVariation = vendorVariation
++			}
++		}
++
+ 		var depTagToUse blueprint.DependencyTag
+ 		switch depType {
+ 		case regular:
+diff --git a/cmd/soong_build/main.go b/cmd/soong_build/main.go
+index 335d3d8f2..5f142a31c 100644
+--- a/cmd/soong_build/main.go
++++ b/cmd/soong_build/main.go
+@@ -15,6 +15,7 @@
+ package main
+ 
+ import (
++	"runtime/debug"
+ 	"encoding/json"
+ 	"errors"
+ 	"flag"
+@@ -314,6 +315,8 @@ func parseAvailableEnv() map[string]string {
+ }
+ 
+ func main() {
++	// OP3: the full analysis peaks at ~28 GB; keep it well below the 29 GB of the build VM.
++	debug.SetMemoryLimit(20 << 30)
+ 	flag.Parse()
+ 
+ 	if cmdlineArgs.Memprofile == "" {
