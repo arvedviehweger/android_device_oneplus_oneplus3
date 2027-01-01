@@ -62,6 +62,9 @@ BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0
 BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc/624000.ufshc
 # As in the tested 4.14 boot images (cmdline-r12a)
 BOARD_KERNEL_CMDLINE += clk_ignore_unused
+# Recovery only: the UFS write guard of the kernel lets it write the partitions
+# boot and system. mkbootimg uses the last --cmdline.
+BOARD_RECOVERY_MKBOOTIMG_ARGS := --cmdline "$(BOARD_KERNEL_CMDLINE) ufs_guard_os"
 BOARD_KERNEL_BASE := 0x80000000
 BOARD_KERNEL_PAGESIZE := 4096
 # Offsets of the tested 4.14 boot images (mkbootimg v0, DTB appended to the kernel)
