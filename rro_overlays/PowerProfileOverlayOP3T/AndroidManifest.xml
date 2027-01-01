@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="android.powerprofile.oneplus3t"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <application android:hasCode="false" />
+    <!-- ro.product.device is set to OnePlus3T by init/init_oneplus3.cpp -->
+    <overlay
+      android:targetPackage="android"
+      android:requiredSystemPropertyName="ro.product.device"
+      android:requiredSystemPropertyValue="OnePlus3T"
+      android:isStatic="true"
+      android:priority="0"/>
+</manifest>

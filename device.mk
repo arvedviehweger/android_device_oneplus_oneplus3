@@ -430,6 +430,10 @@ PRODUCT_BOOT_JARS += \
 PRODUCT_PACKAGES += \
     TetheringConfigOverlay
 
+# Power profile of the 3T, the 3 uses the one in overlay/
+PRODUCT_PACKAGES += \
+    PowerProfileOverlayOP3T
+
 # Wi-Fi (softap)
 PRODUCT_PACKAGES += \
     WifiOverlayOP3
